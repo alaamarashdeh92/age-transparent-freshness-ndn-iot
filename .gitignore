@@ -1,0 +1,17 @@
+# build output
+out/
+src/Makefile
+*.o
+*.so
+
+# simulation output and anything exported from it
+results/
+dataset/
+*.sca
+*.vec
+*.vci
+
+# python
+__pycache__/
+*.pyc
+venv/

@@ -1,0 +1,25 @@
+#!/bin/bash
+# Launcher for one simulation run.
+#
+#   simulations/run -c AT-LCE-LRU -r 10 -f simulations/configs/omnetpp.ini
+#
+# Runs from simulations/configs so that ini-relative paths resolve. Override
+# the binary with NDNIOT_BIN, and INET's location with INET_PROJ.
+set -e
+PROJ="$(cd "$(dirname "$0")/.." && pwd)"
+OMNETPP_ROOT="${OMNETPP_ROOT:-$(cd "$PROJ/../.." && pwd)}"
+INET="${INET_PROJ:-$PROJ/../inet4.6}"
+
+source "$OMNETPP_ROOT/setenv" -q 2>/dev/null || true
+export LD_LIBRARY_PATH="$INET/src:$LD_LIBRARY_PATH"
+
+cd "$PROJ/simulations/configs"
+# The binary lands in one place from the command line and another from the IDE.
+DEFAULT_BIN="$PROJ/src/out/clang-release/ndniot"
+[ -x "$DEFAULT_BIN" ] || DEFAULT_BIN="$PROJ/out/clang-release/src/ndniot"
+[ -x "$DEFAULT_BIN" ] || DEFAULT_BIN="$PROJ/src/out/gcc-release/ndniot"
+BIN="${NDNIOT_BIN:-$DEFAULT_BIN}"
+exec "$BIN" -u Cmdenv \
+    -n "$PROJ/src:$PROJ/simulations:$INET/src" \
+    -l "$INET/src/INET" \
+    "$@"
